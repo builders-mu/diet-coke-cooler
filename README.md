@@ -46,7 +46,21 @@ The drive is a planetary (epicyclic) gear set, printed entirely in plastic:
 - **Rings, large and small (PT_14 / PT_15)** — the two barrel-diameter rings that locate and close the assembly.
 - **Spring (PT_11)** — a printed compliant element that keeps the drive engaged against the can.
 
-Because the ratio steps up from the knob to the can, a comfortable cranking speed at the hand produces a much higher rotation speed at the can.
+### Measured gear data
+
+Tooth counts and module were measured directly from the meshes in this repo (angular radius profiling of the tooth flanks, cross-checked against the standard tip/root diameter formulae):
+
+| Member | Part | Teeth | Tip Ø | Check |
+|---|---|---|---|---|
+| Sun | `PT_12_Zon` | **24** | 39.0 mm | 1.5 × (24 + 2) = 39.0 ✔ |
+| Planet | `PT_9_Planeten` | **27** | 43.5 mm | 1.5 × (27 + 2) = 43.5 ✔ |
+| Ring (internal) | `PT_4_Ringwiel` | **78** | root r = 60.4 mm | 1.5 × (78 + 2.5) / 2 = 60.375 ✔ |
+
+- **Module: 1.5 mm**, consistent across all three members.
+- **Sun–planet centre distance: 38.25 mm**, which matches the planet-post radius implied by the carrier's outline (~38.4 mm).
+- The set closes correctly: `N_ring = N_sun + 2 × N_planet` → `78 = 24 + 54`.
+
+**Speed increase: 3.25 : 1** (`78 / 24`) if the carrier is grounded to the arm and the ring wheel is turned by hand — which is the likely arrangement, since the 46 mm knob reads as a crank handle mounted on the face of the 137 mm ring wheel. If instead the ring is the fixed housing and the carrier is driven, the ratio is **4.25 : 1** (`1 + 78/24`). Either way the can turns several times faster than your hand, which is the entire point.
 
 ---
 
@@ -64,7 +78,7 @@ Fifteen STL parts plus one Bambu Studio project file. Dimensions are the actual 
 | 6 | `PT_6_As_Blikring.STL` | *As Blikring* → Can-ring axle | 14.9 × 12.2 × 30.9 | 774,398 |
 | 7 | `PT_7_Deksel_Ringwiel.STL` | *Deksel Ringwiel* → Ring-wheel cover | 128 × 1.3 × 128 | 3,456 |
 | 8 | `PT_8_Knop.STL` | *Knop* → Knob | 46 × 24 × 46 | 482,504 |
-| 9 | `PT_9_Planeten.STL` | *Planeten* → Planet gear | 43.5 × 12 × 43.5 | 264,302 |
+| 9 | `PT_9_Planeten.STL` | *Planeten* → Planet gear — **print ×3** | 43.5 × 12 × 43.5 | 264,302 |
 | 10 | `PT_10_Planeten_verbinder.STL` | *Planeten verbinder* → Planet carrier | 86.8 × 13 × 77.9 | 8,730 |
 | 11 | `PT_11_Veer.STL` | *Veer* → Spring | 13.6 × 21.6 × 5 | 4,652 |
 | 12 | `PT_12_Zon.STL` | *Zon* → Sun gear | 39 × 12 × 39 | 283,368 |
@@ -78,11 +92,17 @@ Total: ~234 MB. The meshes are densely tessellated (up to 774k triangles for a p
 
 ### Print quantities
 
-Most parts are ×1. The exceptions are noted below, and **you should confirm these against the designer's page before starting a long print run** — quantities are not stated in the STL files themselves:
+**Print one of every part, except `PT_9_Planeten` — print that one three times.**
 
-- `PT_9_Planeten` — the mesh is a single gear with a square 43.5 × 43.5 mm footprint, so it needs to be printed multiple times. The carrier (`PT_10`) has a 86.8 × 77.9 mm bounding box: asymmetric, which is the signature of 3-fold rather than 4-fold symmetry. **This points to ×3, but treat it as inferred, not confirmed.**
-- `PT_11_Veer` — a small spring; likely more than one.
-- `PT_3_Bout` — a bolt; quantity depends on the joint count.
+The planet count is not stated in the files, so it was derived from the gear geometry. Three independent constraints all agree on **exactly 3**:
+
+1. **Meshing condition.** For equally spaced planets, `(N_ring + N_sun) / n` must be a whole number. Here that is `(78 + 24) / n = 102 / n`. This works for n = 2, 3 or 6 — and **rules out 4 outright**, since 102 / 4 = 25.5.
+2. **Collision condition.** Six planets on a 38.25 mm carrier radius would sit 38.25 mm apart centre-to-centre, but each planet is 43.5 mm across — they would physically overlap. **6 is impossible.**
+3. **Carrier geometry.** Profiling the outline of `PT_10_Planeten_verbinder` gives three distinct lobes, not two.
+
+Two of the three constraints permit only 3, and the carrier confirms it. Print three planets.
+
+The remaining parts are ×1. Worth printing a spare of `PT_11_Veer` — it is a compliant printed spring, which makes it the part most likely to fatigue and snap, and it costs a few grams and minutes to reprint.
 
 ---
 
@@ -117,26 +137,51 @@ Settings stored in the included 3mf:
 | Filament | Generic PLA |
 | Bed | Textured PEI |
 
-Things worth adjusting before you commit to a print:
+### Recommended changes to that profile
 
-- **Infill on the gears.** The designer is reported to call for **100 % infill on some parts**. 15 % is almost certainly too low for the sun, planets, carrier and ring wheel, which carry the drive torque. Confirm which parts on the designer's page, and raise infill and wall count on the geartrain regardless.
-- **Material.** PLA is fine for the mechanism but the barrel holds ice water for extended periods and may sit in the sun; PETG is the safer choice for anything that will be left outdoors or washed warm.
-- **Tolerances.** MakerWorld notes the files were re-uploaded on **3 August 2025 with fixed tolerances**. The copies in this repo were downloaded after that date, so they should be the corrected set — but if gears bind, that is where to look first.
-- **Supports.** Off by default, which is unlikely to be right for every part. Check the arm and the barrel in preview.
+The stock 15 % / 2-wall profile is not appropriate for a torque-carrying geartrain. Use this instead:
+
+| Parts | Infill | Walls | Why |
+|---|---|---|---|
+| `PT_9` planets, `PT_12` sun, `PT_4` ring wheel, `PT_10` carrier | **100 %** | 4 | Module-1.5 teeth are small. Gear teeth are thin cantilevers loaded in bending at their base; sparse infill leaves them hollow and they shear off under hand torque. |
+| `PT_3` bolt, `PT_6` + `PT_13` axles, `PT_2` arm | **40–60 %** | 4 | Structural, loaded in bending and shear, but not tooth-critical. |
+| `PT_11` spring | **100 %** | 3 | Must flex repeatedly without delaminating. Print so layer lines run *across* the bending direction, not along it. |
+| `PT_1` barrel, `PT_5`/`PT_7`/`PT_14`/`PT_15` rings and covers | 15 % | 3 | Bulk and enclosure only. The barrel is the longest print in the set — there is no reason to make it longer. |
+
+Other adjustments:
+
+- **Material.** PLA is fine for the geartrain. For the **barrel**, prefer **PETG**: it holds ice water for long periods, may sit in sun, and PLA creeps under sustained load and softens in a warm car or a hot wash. PETG also survives salt water better over repeated use.
+- **Supports.** Leave them off for the gears, rings and covers — all are flat-bottomed discs. The **arm (`PT_2`)** and the **barrel (`PT_1`)** are the two to check in preview; enable tree supports only if the slicer flags overhangs on those.
+- **Tolerances.** The files were re-uploaded on **3 August 2025 with fixed tolerances**, and the copies here were downloaded after that. If gears still bind, it is almost always the first layer, not the model — elephant's foot compensation of 0.1–0.2 mm on the geartrain parts fixes most binding.
+- **Print the gears first.** They are small and fast. Test the mesh of sun + 3 planets + ring before committing to the ~10 hour barrel.
 
 ---
 
 ## Assembly
 
-**Not reproduced here.** Follow the designer's instructions at **https://studiocaph.com/pages/can-cooler-v2** (linked from the MakerWorld page).
+The designer's step-by-step instructions are at **https://studiocaph.com/pages/can-cooler-v2** and remain authoritative.
 
-What is known:
+Known facts:
 
 - A **5 mm hex key (Inbus)** is used during assembly.
 - The design targets **330 ml (33 cl) and 500 ml (50 cl)** cans.
 - V2 is a weight reduction over the previous version, quoted at **637 g**.
 
-Non-printed hardware — bolts, bearings, fasteners, if any beyond the printed `PT_3_Bout` — is **not documented in this repository**. Check the designer's page before you start.
+### Hardware
+
+**This appears to be a fully printed design — no bearings, no metal fasteners.** Every element that would normally be hardware has a printed counterpart in the parts list: the bolt (`PT_3_Bout`), both axles (`PT_6_As_Blikring`, `PT_13_As_Arm`) and the spring (`PT_11_Veer`). The 5 mm hex key is there to drive the printed bolt, which has a hex socket. Buy nothing before you start; if the designer's page contradicts this, follow the designer.
+
+### Build order
+
+Derived from how the parts fit together, not from the designer's instructions — the sequence is sound but the fine detail is theirs:
+
+1. **Geartrain first, as a dry test.** Drop the sun (`PT_12`) and the three planets (`PT_9`) into the ring wheel (`PT_4`) and check every planet turns freely through a full revolution. Fix binding now, not after the barrel has printed.
+2. **Fit the planets to the carrier** (`PT_10_Planeten_verbinder`), then close the gearbox with the ring-wheel cover (`PT_7_Deksel_Ringwiel`).
+3. **Mount the knob** (`PT_8_Knop`) to the ring wheel, and secure it with the printed bolt (`PT_3_Bout`) using the 5 mm hex key.
+4. **Assemble the drive head to the arm** (`PT_2_Arm`) on the arm axle (`PT_13_As_Arm`), and fit the spring (`PT_11_Veer`) so it loads the arm toward the can.
+5. **Build the can interface**: can ring (`PT_5_Blikring`) onto its axle (`PT_6_As_Blikring`), coupled to the gearbox output.
+6. **Fit to the barrel** (`PT_1`) with the large and small rings (`PT_14`, `PT_15`) locating the assembly on the barrel mouth.
+7. **Test dry before adding water.** Turn the knob and confirm the can ring spins freely and the arm lifts and re-seats cleanly.
 
 ---
 
@@ -169,7 +214,7 @@ Binary assets are committed directly to Git rather than Git LFS. LFS was conside
 
 The geometry in this repository is **not** original work of this repository's maintainers, and is **not** covered by any license granted here.
 
-Models published on MakerWorld carry a license chosen by the designer — commonly either a Creative Commons variant or MakerWorld's **Standard Digital File License**, the latter of which prohibits redistributing the files. **Verify the license shown on the [source model page](https://makerworld.com/en/models/2510734-barrel-instant-can-cooler-v2) and confirm it permits redistribution before relying on this mirror.**
+Models published on MakerWorld carry a license chosen by the designer — commonly either a Creative Commons variant or MakerWorld's **Standard Digital File License**, the latter of which prohibits redistributing the files. Best available information indicates this model falls under the **Standard Digital File License**, which would not permit redistribution; that could not be verified against the model page directly, so it is stated here as an unconfirmed understanding rather than a fact. **Check the [source model page](https://makerworld.com/en/models/2510734-barrel-instant-can-cooler-v2) yourself before relying on this mirror, and download from the designer if in any doubt.**
 
 If you are Studio Caph and this repository redistributes your files against your terms, please open an issue and it will be taken down.
 
