@@ -1,0 +1,9 @@
+# Slicer scratch output — regenerate locally, don't version it
+*.gcode
+*.gcode.3mf
+temp/
+
+# OS cruft
+Thumbs.db
+desktop.ini
+.DS_Store

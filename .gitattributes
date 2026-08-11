@@ -1,0 +1,16 @@
+# Treat all 3D-print assets as binary.
+# core.autocrlf=true is set system-wide on this machine; without these rules
+# Git could apply CRLF translation to a mesh file and silently corrupt it.
+*.STL   binary
+*.stl   binary
+*.3mf   binary
+*.step  binary
+*.stp   binary
+*.f3d   binary
+*.gcode binary
+*.png   binary
+*.jpg   binary
+
+# Normalise text files that are actually text.
+*.md    text eol=lf
+*.txt   text eol=lf
